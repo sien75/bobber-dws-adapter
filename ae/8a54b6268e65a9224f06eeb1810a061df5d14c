@@ -1,0 +1,14 @@
+AGENTS.md
+  h_6a55b6299d0549 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae8a54b6268e65a9224f06eeb1810a061df5d14c",
+  "prompts": {},
+  "humans": {
+    "h_6a55b6299d0549": {
+      "author": "shaoning.shao <shaoning.shao@antgroup.com>"
+    }
+  }
+}
