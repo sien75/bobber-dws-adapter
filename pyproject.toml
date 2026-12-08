@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bobber-dws-adapter"
+version = "0.1.0"
+description = "Generic DingTalk (dws) stream and minutes adapter CLI for Bobber"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+bobber-dws = "bobber_dws.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bobber_dws*"]
