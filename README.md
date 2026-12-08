@@ -1,5 +1,7 @@
 # bobber-dws-adapter
 
+中文版：[README-zh.md](README-zh.md)
+
 Generic DingTalk (`dws`) adapter CLI (`bobber-dws`) for [Bobber](https://github.com/sien75/Bobber) triggers and notifications.
 
 Zero external Python dependencies (standard library only). Keeps all configuration and runtime state isolated per Bobber instance via `BOBBER_CONFIG_DIR` / `BOBBER_STATE_DIR`.
