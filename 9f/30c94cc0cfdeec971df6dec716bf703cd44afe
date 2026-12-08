@@ -1,0 +1,16 @@
+README-zh.md
+  h_6a55b6299d0549 1-71
+README.md
+  h_6a55b6299d0549 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9f30c94cc0cfdeec971df6dec716bf703cd44afe",
+  "prompts": {},
+  "humans": {
+    "h_6a55b6299d0549": {
+      "author": "shaoning.shao <shaoning.shao@antgroup.com>"
+    }
+  }
+}
