@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from .config import MtimeCache, load_lines_config, load_muted_groups, log
+from .media import enrich_text_with_media
 from .state import StateStore
 
 DEFAULT_DEBOUNCE_SECONDS = 5.0
@@ -103,6 +104,7 @@ def parse_event(
     aliases: list[str],
     ignore_patterns: list[str],
     store: StateStore,
+    download_media: bool = True,
 ) -> dict | None:
     """Parse a raw dws IM event dict into a normalized Bobber event dict, or None to skip."""
     mid = str(dig(data, "message_id", "msg_id", "id", default="") or "")
@@ -136,6 +138,8 @@ def parse_event(
         if mid:
             store.mark_seen(mid)
         return None
+
+    body, media_paths = enrich_text_with_media(body, mid, cid, store.state_dir, enabled=download_media)
 
     parts = [
         "[dws-im]",
@@ -172,12 +176,15 @@ def parse_event(
         "time": create_time,
         "body": body if body else "(empty content)",
         "quoted": quoted_line,
+        "media_paths": media_paths,
         "full_text": "\n".join(lines),
     }
 
 
 def make_summary(chat_title: str, sender: str, body: str, batch_count: int = 1, limit: int = 120) -> str:
-    clean_body = " ".join((body or "").split())
+    clean_body = re.sub(r"\[图片:\s*[^\]\n]+\]", "[图片]", body or "")
+    clean_body = re.sub(r"\[图片消息\]\(mediaId=[^)\s]+\)", "[图片]", clean_body)
+    clean_body = " ".join(clean_body.split())
     if batch_count > 1:
         prefix = f"{chat_title} ({batch_count}条) · {sender}: "
     elif chat_title == f"单聊:{sender}":
@@ -436,6 +443,7 @@ def start_recent_poller(
     store: StateStore,
     batcher: EventBatcher,
     parse_lock: threading.Lock,
+    download_media: bool = True,
 ) -> threading.Thread:
     """Fallback 20s poller for all-direct / all-group via +recent-conversations so dropped pushes aren't missed."""
     target_type = "direct" if dws_kind == "all-direct" else "group"
@@ -524,7 +532,14 @@ def start_recent_poller(
                             with batcher.state_lock:
                                 if mid in batcher.pending_mids:
                                     continue
-                            ev = parse_event(synth, dws_kind, me_cache.get(), ignore_patterns, store)
+                            ev = parse_event(
+                                synth,
+                                dws_kind,
+                                me_cache.get(),
+                                ignore_patterns,
+                                store,
+                                download_media=download_media,
+                            )
                             if ev is not None:
                                 log(f"poll fallback caught {dws_kind} mid={mid} chat={cname or cid}")
                                 batcher.submit(ev)
@@ -541,8 +556,12 @@ def run_stream(
     config_dir: Path,
     state_dir: Path,
     debounce_seconds: float = DEFAULT_DEBOUNCE_SECONDS,
+    download_media: bool = True,
 ) -> int:
     """Run the long-lived dws IM stream loop."""
+    env_dl = os.environ.get("BOBBER_DWS_DOWNLOAD_MEDIA", "").strip().lower()
+    if env_dl in {"0", "false", "no"}:
+        download_media = False
     dws_kind = normalize_kind(raw_kind)
     store = StateStore(state_dir)
     store.ensure_ready()
@@ -591,7 +610,16 @@ def run_stream(
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
     start_watchdog(proc, stop_event, trigger_self_heal)
-    start_recent_poller(dws_kind, stop_event, me_cache, ignore_cache, store, batcher, parse_lock)
+    start_recent_poller(
+        dws_kind,
+        stop_event,
+        me_cache,
+        ignore_cache,
+        store,
+        batcher,
+        parse_lock,
+        download_media=download_media,
+    )
 
     try:
         assert proc.stdout is not None
@@ -609,7 +637,14 @@ def run_stream(
                 continue
 
             with parse_lock:
-                ev = parse_event(data, dws_kind, me_cache.get(), ignore_cache.get(), store)
+                ev = parse_event(
+                    data,
+                    dws_kind,
+                    me_cache.get(),
+                    ignore_cache.get(),
+                    store,
+                    download_media=download_media,
+                )
                 if ev is not None:
                     batcher.submit(ev)
     finally:

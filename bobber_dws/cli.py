@@ -29,6 +29,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="IM stream kind (default: group)",
     )
     p_stream.add_argument("--debounce", type=float, default=DEFAULT_DEBOUNCE_SECONDS, help="Group burst debounce seconds")
+    p_stream.add_argument(
+        "--no-download-media",
+        action="store_true",
+        help="Disable automatic download of DingTalk image attachments",
+    )
     p_stream.add_argument("--config-dir", default=None, help="Override config directory (default: $BOBBER_CONFIG_DIR or ./config)")
     p_stream.add_argument("--state-dir", default=None, help="Override state directory (default: $BOBBER_STATE_DIR or ./state)")
 
@@ -52,7 +57,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     config_dir, state_dir = resolve_dirs(args.config_dir, args.state_dir)
 
     if args.command == "stream":
-        return run_stream(args.kind, config_dir, state_dir, debounce_seconds=args.debounce)
+        return run_stream(
+            args.kind,
+            config_dir,
+            state_dir,
+            debounce_seconds=args.debounce,
+            download_media=not args.no_download_media,
+        )
     if args.command == "minutes":
         return run_minutes(state_dir, limit=args.limit)
     if args.command == "notify":

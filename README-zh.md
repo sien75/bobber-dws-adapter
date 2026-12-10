@@ -44,6 +44,7 @@ Bobber 的 trigger runner 会自动注入 `BOBBER_CONFIG_DIR` 与 `BOBBER_STATE_
 - **防抖合并**：普通群聊 5 秒突发消息合并（可通过 `--debounce` 调整；单聊、`from_me`、`@我` 消息跳过防抖立即下发）
 - **群名解析与缓存**：自动查询并缓存群名称至 `chat-names.json`
 - **静音群过滤**：跳过匹配 `muted-groups.json` 的普通群消息（单聊、`from_me`、`@我` 仍会放行）
+- **图片自动下载**：自动调用 `dws chat +messages-resource-download` 将 `[图片消息](mediaId=...)` 下载并缓存至 `$BOBBER_STATE_DIR/media/YYYY-MM-DD/<hash>/`，在事件文本中替换为 `[图片: <local_path>]`；可通过 `--no-download-media` 或 `BOBBER_DWS_DOWNLOAD_MEDIA=0` 关闭
 - **休眠/断流自愈与兜底轮询**：检测系统休眠时钟跳变或 `dws` bus 失活并退出，由 Bobber 自动拉起；同时每 20 秒通过 `+recent-conversations` 兜底补漏
 - **标准输出格式**：向 `stdout` 输出单行 `{"content": "...", "summary": "..."}` JSON envelope
 

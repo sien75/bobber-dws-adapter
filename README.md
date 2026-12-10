@@ -44,6 +44,7 @@ Long-lived IM stream adapter wrapping `dws event +listen-im --kind <all-group|al
 - **Debounce & batching**: 5s per-group burst batching (`--debounce` to override; `direct`, `from_me`, and `mentions_me` bypass debounce immediately)
 - **Group title resolution**: resolves and caches group titles in `chat-names.json`
 - **Muted group filtering**: skips normal messages matching `muted-groups.json` (while still letting `direct`, `from_me`, and `mentions_me` through)
+- **Automatic image download**: downloads `[图片消息](mediaId=...)` attachments via `dws chat +messages-resource-download` into `$BOBBER_STATE_DIR/media/YYYY-MM-DD/<hash>/` (with local cache reuse) and replaces markers with `[图片: <local_path>]`; disable with `--no-download-media` or `BOBBER_DWS_DOWNLOAD_MEDIA=0`
 - **Sleep/bus watchdog & fallback polling**: detects macOS/Linux sleep jumps or dead `dws` bus and exits non-zero so Bobber restarts cleanly, plus a 20s `+recent-conversations` fallback poller
 - **Bobber envelope output**: emits single-line `{"content": "...", "summary": "..."}` JSON to `stdout`
 
