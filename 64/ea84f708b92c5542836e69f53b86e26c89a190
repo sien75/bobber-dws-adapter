@@ -1,0 +1,24 @@
+README-zh.md
+  h_6a55b6299d0549 47
+README.md
+  h_6a55b6299d0549 47
+bobber_dws/cli.py
+  h_6a55b6299d0549 32-36,60-66
+bobber_dws/media.py
+  h_6a55b6299d0549 1-163
+bobber_dws/stream.py
+  h_6a55b6299d0549 19,107,142-143,179,185-187,446,535-542,559,562-564,613-622,640-647
+tests/test_stream.py
+  h_6a55b6299d0549 1-2,13,89-180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "64ea84f708b92c5542836e69f53b86e26c89a190",
+  "prompts": {},
+  "humans": {
+    "h_6a55b6299d0549": {
+      "author": "shaoning.shao <shaoning.shao@antgroup.com>"
+    }
+  }
+}
