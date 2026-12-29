@@ -1,0 +1,22 @@
+README-zh.md
+  h_6a55b6299d0549 49
+README.md
+  h_6a55b6299d0549 49
+bobber_dws/auth.py
+  h_6a55b6299d0549 1-77
+bobber_dws/stream.py
+  h_6a55b6299d0549 18,661-662
+tests/test_auth.py
+  h_6a55b6299d0549 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "b99d7b0204b87822c20f9d67747a1379044c5ea2",
+  "prompts": {},
+  "humans": {
+    "h_6a55b6299d0549": {
+      "author": "shaoning.shao <shaoning.shao@antgroup.com>"
+    }
+  }
+}
