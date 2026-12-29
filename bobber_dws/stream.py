@@ -15,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from .auth import check_stream_auth
 from .config import MtimeCache, load_lines_config, load_muted_groups, log
 from .media import enrich_text_with_media
 from .state import StateStore
@@ -657,4 +658,6 @@ def run_stream(
         log("exiting with code 1 after self-heal so Bobber restarts stream")
         return 1
     log(f"dws exited with code {rc}")
+    if rc > 0 and not stopping:
+        check_stream_auth(state_dir)
     return rc

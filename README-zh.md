@@ -46,6 +46,7 @@ Bobber 的 trigger runner 会自动注入 `BOBBER_CONFIG_DIR` 与 `BOBBER_STATE_
 - **静音群过滤**：跳过匹配 `muted-groups.json` 的普通群消息（单聊、`from_me`、`@我` 仍会放行）
 - **图片自动下载**：自动调用 `dws chat +messages-resource-download` 将 `[图片消息](mediaId=...)` 下载并缓存至 `$BOBBER_STATE_DIR/media/YYYY-MM-DD/<hash>/`，在事件文本中替换为 `[图片: <local_path>]`；可通过 `--no-download-media` 或 `BOBBER_DWS_DOWNLOAD_MEDIA=0` 关闭
 - **休眠/断流自愈与兜底轮询**：检测系统休眠时钟跳变或 `dws` bus 失活并退出，由 Bobber 自动拉起；同时每 20 秒通过 `+recent-conversations` 兜底补漏
+- IM 监听报错退出时，适配器会在 Bobber 重启监听前执行 `dws auth status --format json`，让 DWS 尝试修复当前登录态。同一实例的群聊和单聊每分钟合计最多检查一次。若 DWS 明确要求登录，适配器会记录提示，并尝试在 macOS 或 Linux 上发送本机桌面通知。问题持续期间每小时最多提醒一次。收到提示后请执行 `dws auth login`。适配器不会自动发起交互登录。
 - **标准输出格式**：向 `stdout` 输出单行 `{"content": "...", "summary": "..."}` JSON envelope
 
 ### `bobber-dws minutes`
