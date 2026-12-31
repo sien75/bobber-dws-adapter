@@ -1,4 +1,4 @@
-"""Long-lived DingTalk IM stream adapter for Bobber stream triggers."""
+"""Long-lived DingTalk IM stream adapter."""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def parse_event(
     store: StateStore,
     download_media: bool = True,
 ) -> dict | None:
-    """Parse a raw dws IM event dict into a normalized Bobber event dict, or None to skip."""
+    """Parse a raw dws IM event dict into a normalized event dict, or None to skip."""
     mid = str(dig(data, "message_id", "msg_id", "id", default="") or "")
     cid = str(dig(data, "conversation_id", "chat_id", "open_conversation_id", default="") or "")
     sender = str(dig(data, "sender", "sender_name", "sender_nick", "sender_open_dingtalk_id", default="") or "")
@@ -396,7 +396,7 @@ def start_watchdog(
     stop_event: threading.Event,
     on_self_heal: Callable[..., None],
 ) -> threading.Thread:
-    """Detect system sleep/wake jumps and dead/orphaned dws bus so Bobber restarts cleanly."""
+    """Detect system sleep/wake jumps and dead/orphaned dws bus to request a listener restart."""
 
     def _loop() -> None:
         prev_wall = time.time()
@@ -471,16 +471,19 @@ def start_recent_poller(
                 except Exception:
                     continue
 
+                if stop_event.is_set():
+                    return
                 convs = ((payload.get("data") or {}).get("conversations")) if isinstance(payload, dict) else None
                 if not isinstance(convs, list):
                     continue
 
                 # Overlap 30s so boundary-second messages are never skipped.
                 cursor_ts = max(floor_ts, now_ts - 30.0)
-                store.save_poll_cursor(dws_kind, cursor_ts)
 
                 ignore_patterns = ignore_cache.get()
                 for conv in convs:
+                    if stop_event.is_set():
+                        return
                     if not isinstance(conv, dict) or conv.get("type") != target_type:
                         continue
                     cid = str(conv.get("conversationId") or "").strip()
@@ -509,6 +512,8 @@ def start_recent_poller(
                         continue
 
                     for m in reversed(msgs):
+                        if stop_event.is_set():
+                            return
                         if not isinstance(m, dict):
                             continue
                         mid = str(m.get("messageId") or "").strip()
@@ -544,6 +549,7 @@ def start_recent_poller(
                             if ev is not None:
                                 log(f"poll fallback caught {dws_kind} mid={mid} chat={cname or cid}")
                                 batcher.submit(ev)
+                store.save_poll_cursor(dws_kind, cursor_ts)
             except Exception as exc:
                 log(f"{dws_kind} poller error: {exc}")
 
@@ -560,7 +566,7 @@ def run_stream(
     download_media: bool = True,
 ) -> int:
     """Run the long-lived dws IM stream loop."""
-    env_dl = os.environ.get("BOBBER_DWS_DOWNLOAD_MEDIA", "").strip().lower()
+    env_dl = (os.getenv("DWS_ADAPTER_DOWNLOAD_MEDIA") or os.getenv("BOBBER_DWS_DOWNLOAD_MEDIA", "")).strip().lower()
     if env_dl in {"0", "false", "no"}:
         download_media = False
     dws_kind = normalize_kind(raw_kind)
@@ -610,8 +616,8 @@ def run_stream(
 
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
-    start_watchdog(proc, stop_event, trigger_self_heal)
-    start_recent_poller(
+    watchdog = start_watchdog(proc, stop_event, trigger_self_heal)
+    poller = start_recent_poller(
         dws_kind,
         stop_event,
         me_cache,
@@ -650,12 +656,15 @@ def run_stream(
                     batcher.submit(ev)
     finally:
         stop_event.set()
-        batcher.flush_all()
         terminate_child(proc)
+        # Finish any bus reset and fallback poll before starting a new listener.
+        watchdog.join()
+        poller.join()
+        batcher.flush_all()
 
     rc = proc.wait()
     if self_healed:
-        log("exiting with code 1 after self-heal so Bobber restarts stream")
+        log("listener stopped for recovery")
         return 1
     log(f"dws exited with code {rc}")
     if rc > 0 and not stopping:

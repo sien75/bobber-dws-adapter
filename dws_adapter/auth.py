@@ -23,12 +23,12 @@ def _recent(path: Path, interval: int) -> bool:
 
 
 def _notify_login() -> None:
-    message = "钉钉监听需要重新登录。请在终端执行 dws auth login，登录后 Bobber 会自动重连。"
+    message = "钉钉监听需要重新登录。请在终端执行 dws auth login，登录后监听会自动重连。"
     log(message)
     if sys.platform == "darwin":
-        cmd = ["osascript", "-e", f'display notification "{message}" with title "Bobber"']
+        cmd = ["osascript", "-e", f'display notification "{message}" with title "DWS Adapter"']
     elif sys.platform.startswith("linux"):
-        cmd = ["notify-send", "Bobber", message]
+        cmd = ["notify-send", "DWS Adapter", message]
     else:
         return
     try:
@@ -38,7 +38,7 @@ def _notify_login() -> None:
 
 
 def check_stream_auth(state_dir: Path) -> None:
-    """Let DWS repair its own current login before Bobber restarts the stream."""
+    """Let DWS repair its own current login before restarting the stream."""
     try:
         with (state_dir / "auth-check.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -59,7 +59,7 @@ def check_stream_auth(state_dir: Path) -> None:
             notice = state_dir / "auth-notice.ts"
             if result.returncode == 0 and status.get("authenticated") is True:
                 notice.unlink(missing_ok=True)
-                log("DWS authentication confirmed; Bobber will restart the stream")
+                log("DWS authentication confirmed")
                 return
 
             # Keep raw status, account identifiers and credentials out of logs and events.
@@ -74,4 +74,4 @@ def check_stream_auth(state_dir: Path) -> None:
             else:
                 log("DWS authentication not confirmed; check dws auth status")
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        log(f"DWS auth check failed ({type(exc).__name__}); leaving retries to Bobber")
+        log(f"DWS auth check failed ({type(exc).__name__})")

@@ -1,4 +1,4 @@
-"""Configuration and directory resolution for bobber-dws."""
+"""Configuration and directory resolution for dws-adapter."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from typing import Callable
 
 
 def log(msg: str) -> None:
-    """Write diagnostic logs to stderr so stdout stays clean for Bobber events."""
-    print(f"[bobber-dws] {msg}", file=sys.stderr, flush=True)
+    """Write diagnostic logs to stderr so stdout stays clean for JSON events."""
+    print(f"[dws-adapter] {msg}", file=sys.stderr, flush=True)
 
 
 def resolve_dirs(config_dir: str | None = None, state_dir: str | None = None) -> tuple[Path, Path]:
-    """Resolve config and state directories: CLI flag > BOBBER_* env > ./config|./state."""
-    cfg_raw = config_dir or os.environ.get("BOBBER_CONFIG_DIR") or str(Path.cwd() / "config")
-    st_raw = state_dir or os.environ.get("BOBBER_STATE_DIR") or str(Path.cwd() / "state")
+    """Resolve config and state directories: CLI > DWS_ADAPTER_* > legacy environment > local defaults."""
+    cfg_raw = config_dir or os.getenv("DWS_ADAPTER_CONFIG_DIR") or os.getenv("BOBBER_CONFIG_DIR") or Path.cwd() / "config"
+    st_raw = state_dir or os.getenv("DWS_ADAPTER_STATE_DIR") or os.getenv("BOBBER_STATE_DIR") or Path.cwd() / "state"
     return Path(cfg_raw).expanduser(), Path(st_raw).expanduser()
 
 

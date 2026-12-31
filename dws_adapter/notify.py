@@ -12,7 +12,7 @@ from .config import load_notify_config
 
 def run_notify(
     config_dir: Path,
-    title: str = "Bobber 通知",
+    title: str = "DWS 通知",
     text: str = "",
 ) -> int:
     """Send a markdown notification to DingTalk webhook configured in notify-bot.json."""
@@ -33,7 +33,7 @@ def run_notify(
         return 1
 
     keyword = str(cfg.get("keyword") or "").strip()
-    final_title = title.strip() or "Bobber 通知"
+    final_title = title.strip() or "DWS 通知"
     if keyword and keyword not in final_title and keyword not in body:
         final_title = f"[{keyword}] {final_title}"
 

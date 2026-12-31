@@ -1,14 +1,14 @@
 from setuptools import find_packages, setup
 
 setup(
-    name="bobber-dws-adapter",
+    name="dws-adapter",
     version="0.1.0",
-    description="Generic DingTalk (dws) stream and minutes adapter CLI for Bobber",
-    packages=find_packages(include=["bobber_dws*"]),
+    description="Standalone DingTalk CLI for reliable IM streams, incremental meeting minutes and webhook notifications via dws",
+    packages=find_packages(include=["dws_adapter*"]),
     python_requires=">=3.9",
     entry_points={
         "console_scripts": [
-            "bobber-dws=bobber_dws.cli:main",
+            "dws-adapter=dws_adapter.cli:main",
         ],
     },
 )

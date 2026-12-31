@@ -68,7 +68,7 @@ def download_media(
     state_dir: Path,
     timeout: float = DEFAULT_DOWNLOAD_TIMEOUT,
 ) -> str | None:
-    """Download a DingTalk mediaId into `$BOBBER_STATE_DIR/media/YYYY-MM-DD/<hash>/` and return its local path."""
+    """Download a DingTalk mediaId into `$DWS_ADAPTER_STATE_DIR/media/YYYY-MM-DD/<hash>/` and return its local path."""
     mid = (media_id or "").strip()
     if not mid:
         return None

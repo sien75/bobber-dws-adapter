@@ -8,9 +8,9 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from bobber_dws.config import resolve_dirs
-from bobber_dws.state import StateStore
-from bobber_dws.stream import EventBatcher, make_summary, normalize_kind, parse_event
+from dws_adapter.config import resolve_dirs
+from dws_adapter.state import StateStore
+from dws_adapter.stream import EventBatcher, make_summary, normalize_kind, parse_event
 
 
 class TestStream(unittest.TestCase):
@@ -23,7 +23,7 @@ class TestStream(unittest.TestCase):
             normalize_kind("agent-chat")
 
     def test_resolve_dirs_precedence(self) -> None:
-        with patch.dict("os.environ", {"BOBBER_CONFIG_DIR": "/tmp/env-cfg", "BOBBER_STATE_DIR": "/tmp/env-st"}):
+        with patch.dict("os.environ", {"BOBBER_CONFIG_DIR": "/tmp/env-cfg", "BOBBER_STATE_DIR": "/tmp/env-st"}, clear=True):
             cfg, st = resolve_dirs("/tmp/cli-cfg", None)
             self.assertEqual(cfg, Path("/tmp/cli-cfg"))
             self.assertEqual(st, Path("/tmp/env-st"))
@@ -60,7 +60,7 @@ class TestStream(unittest.TestCase):
             self.assertEqual(parsed["mentions_me"], "true")
             self.assertIn("channel=group", parsed["full_text"])
 
-    def test_batcher_emits_bobber_envelope(self) -> None:
+    def test_batcher_emits_json_envelope(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = StateStore(Path(tmp))
             store.ensure_ready()
@@ -113,7 +113,7 @@ class TestStream(unittest.TestCase):
 
                 return Res()
 
-            with patch("bobber_dws.media.subprocess.run", side_effect=fake_run):
+            with patch("dws_adapter.media.subprocess.run", side_effect=fake_run):
                 parsed = parse_event(ev, "all-direct", ["Bob"], [], store)
                 self.assertIsNotNone(parsed)
                 assert parsed is not None
@@ -149,7 +149,7 @@ class TestStream(unittest.TestCase):
                 "content": "[图片消息](mediaId=$mediaMuted)",
                 "type": "group",
             }
-            with patch("bobber_dws.media.subprocess.run") as mock_run:
+            with patch("dws_adapter.media.subprocess.run") as mock_run:
                 self.assertIsNone(parse_event(muted_img, "all-group", ["Bob"], ["Noisy Alerts"], store))
                 mock_run.assert_not_called()
 
@@ -167,7 +167,7 @@ class TestStream(unittest.TestCase):
                 stdout = ""
                 stderr = "network error"
 
-            with patch("bobber_dws.media.subprocess.run", return_value=FailRes()):
+            with patch("dws_adapter.media.subprocess.run", return_value=FailRes()):
                 parsed_fail = parse_event(fail_img, "all-direct", ["Bob"], [], store)
                 self.assertIsNotNone(parsed_fail)
                 assert parsed_fail is not None

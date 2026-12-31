@@ -1,4 +1,4 @@
-"""Incremental DingTalk AI minutes poller for Bobber interval triggers."""
+"""Incremental DingTalk AI minutes poller."""
 
 from __future__ import annotations
 

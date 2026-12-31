@@ -7,8 +7,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from bobber_dws.minutes import run_minutes
-from bobber_dws.notify import run_notify
+from dws_adapter.minutes import run_minutes
+from dws_adapter.notify import run_notify
 
 
 class TestMinutesAndNotify(unittest.TestCase):
@@ -36,7 +36,7 @@ class TestMinutesAndNotify(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cfg_dir = Path(tmp)
             (cfg_dir / "notify-bot.json").write_text(
-                json.dumps({"webhook_token": "tok-123", "keyword": "Bobber"}),
+                json.dumps({"webhook_token": "tok-123", "keyword": "Build"}),
                 encoding="utf-8",
             )
             fake_res = subprocess.CompletedProcess(args=[], returncode=0, stdout='{"ok": true}', stderr="")
@@ -48,7 +48,7 @@ class TestMinutesAndNotify(unittest.TestCase):
                 self.assertEqual(rc, 0)
                 out = json.loads(buf.getvalue().strip())
                 self.assertTrue(out["ok"])
-                self.assertEqual(out["title"], "[Bobber] Deploy Done")
+                self.assertEqual(out["title"], "[Build] Deploy Done")
                 cmd = mock_run.call_args[0][0]
                 self.assertIn("--webhook-token", cmd)
                 self.assertIn("tok-123", cmd)

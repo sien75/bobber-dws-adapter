@@ -10,8 +10,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from bobber_dws.auth import check_stream_auth
-from bobber_dws.stream import run_stream
+from dws_adapter.auth import check_stream_auth
+from dws_adapter.stream import run_stream
 
 
 class TestStreamAuth(unittest.TestCase):
@@ -19,18 +19,18 @@ class TestStreamAuth(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        runner = patch("bobber_dws.auth.subprocess.run")
+        runner = patch("dws_adapter.auth.subprocess.run")
         self.run_cmd = runner.start()
         self.addCleanup(runner.stop)
         self.run_cmd.return_value = subprocess.CompletedProcess(
             [], 0, json.dumps({"authenticated": True, "account": "private-value"}), ""
         )
 
-    @patch("bobber_dws.stream.signal.signal")
-    @patch("bobber_dws.stream.start_recent_poller")
-    @patch("bobber_dws.stream.start_watchdog")
-    @patch("bobber_dws.stream.subprocess.Popen")
-    def test_failed_listener_repairs_before_returning_to_bobber(self, popen, *_mocks):
+    @patch("dws_adapter.stream.signal.signal")
+    @patch("dws_adapter.stream.start_recent_poller")
+    @patch("dws_adapter.stream.start_watchdog")
+    @patch("dws_adapter.stream.subprocess.Popen")
+    def test_failed_listener_repairs_before_returning(self, popen, *_mocks):
         proc = popen.return_value
         proc.stdout = []
         out, err = io.StringIO(), io.StringIO()
@@ -56,7 +56,7 @@ class TestStreamAuth(unittest.TestCase):
         check_stream_auth(other)
         self.assertEqual(self.run_cmd.call_count, 2)
 
-    @patch("bobber_dws.auth._notify_login")
+    @patch("dws_adapter.auth._notify_login")
     def test_login_notice_is_throttled_and_resets_after_recovery(self, notify):
         ok = self.run_cmd.return_value
         failed = subprocess.CompletedProcess([], 5, "", '{"error":{"hint":"run dws auth login"}}')
@@ -66,7 +66,7 @@ class TestStreamAuth(unittest.TestCase):
             check_stream_auth(self.root)
             self.assertEqual(notify.call_count, expected)
 
-    @patch("bobber_dws.auth._notify_login")
+    @patch("dws_adapter.auth._notify_login")
     def test_transient_failures_do_not_prompt_or_disclose_output(self, notify):
         self.run_cmd.side_effect = [
             subprocess.TimeoutExpired("dws", 10),
